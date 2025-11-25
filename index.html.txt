@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Özel Eğitim Zeka Oyunları</title>
+  <style>
+    :root{
+      --bg:#f8fbff;
+      --card:#ffffff;
+      --accent:#8ecae6;
+      --accent2:#ffb703;
+      --text:#223;
+      --ok:#7bd389;
+      --warn:#ff6f61;
+      --muted:#667;
+      --focus:#219ebc;
+      --shadow:0 8px 24px rgba(0,0,0,0.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:linear-gradient(180deg,#fdfcff,#f2f8ff 60%,#ebf7ff);
+      color:var(--text);
+    }
+    header{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      padding:16px; position:sticky; top:0; background:#ffffffcc; backdrop-filter:saturate(120%) blur(8px);
+      border-bottom:1px solid #e9eef5; z-index:10;
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2));
+      box-shadow:var(--shadow);
+    }
+    h1{font-size:18px; margin:0}
+    main{max-width:1100px; margin:24px auto; padding:0 16px}
+    .bar{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center
+    }
+    .card{
+      background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px;
+    }
+    .grid{
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px
+    }
+    button, select{
+      appearance:none; border:1px solid #dbe3ee; background:#fff; color:var(--text);
+      padding:10px 12px; border-radius:12px; box-shadow:0 2px 0 #e6eef6 inset;
+      cursor:pointer; font-weight:600;
+    }
+    button:hover{border-color:#cdd9ea}
+    button.primary{background:linear-gradient(180deg,#ffffff,#f6fbff); border-color:#cfe3f4}
+    button.cta{background:linear-gradient(180deg,var(--accent),#64b5d6); color:#fff; border-color:#57aaca}
+    button.good{background:linear-gradient(180deg,var(--ok),#5ecb76); color:#fff; border-color:#4fb766}
+    button.warn{background:linear-gradient(180deg,var(--warn),#ff5a52); color:#fff; border-color:#f24f47}
+    .pill{background:#f0f6ff; padding:8px 12px; border-radius:999px; font-size:13px; color:#345}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .center{display:flex; align-items:center; justify-content:center}
+    .muted{color:var(--muted)}
+    .hidden{display:none !important}
+    .section-title{font-weight:800; font-size:18px; margin:0 0 8px}
+    .panel{padding:12px; border:1px dashed #d5dfec; border-radius:12px; background:#fafcff}
+    .game-area{min-height:300px}
+    .tile{background:#fff; border:1px solid #e6eef6; border-radius:12px; padding:12px; text-align:center; box-shadow:var(--shadow)}
+    .big{font-size:20px}
+    .flex{display:flex; gap:12px; flex-wrap:wrap}
+    .wrap{flex-wrap:wrap}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background:#eef4ff; border:1px solid #dbe6ff; padding:2px 6px; border-radius:6px; font-size:12px}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+    .footer{padding:24px; text-align:center; color:#667}
+    /* Memory cards */
+    .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:10px}
+    .card-item{border-radius:12px; border:1px solid #dde6f3; background:#fff; box-shadow:var(--shadow); padding:20px; cursor:pointer}
+    .card-item.open{background:#e9f7ff; border-color:#8ecae6}
+    .card-item.done{background:#dff6e5; border-color:#7bd389}
+    /* Find-the-difference */
+    .pic-area{position:relative; display:flex; gap:16px; flex-wrap:wrap}
+    .pic{width:280px; height:180px; border-radius:12px; background:#fff; border:1px solid #e4ecf7; position:relative; box-shadow:var(--shadow)}
+    .dot{position:absolute; width:18px; height:18px; border-radius:50%; background:var(--accent2); box-shadow:0 0 0 3px #ffffffaa; cursor:pointer}
+    /* Sort-sequence */
+    .draggable{padding:10px 12px; background:#fff; border:1px solid #dde6f3; border-radius:10px; cursor:grab}
+    .dropzone{min-height:48px; border:2px dashed #cfe0f6; border-radius:12px; padding:10px}
+  </style>
+</head>
+<body>
+<header aria-label="Üst gezinme">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <h1>Özel Eğitim Zeka Oyunları</h1>
+  </div>
+  <div class="row">
+    <label class="sr-only" for="age">Yaş seviyesi</label>
+    <select id="age">
+      <option value="3-5">3–5 yaş</option>
+      <option value="6-8">6–8 yaş</option>
+      <option value="9-12">9–12 yaş</option>
+      <option value="13+">13+ yaş</option>
+    </select>
+    <label class="sr-only" for="level">Zorluk</label>
+    <select id="level">
+      <option value="easy">Kolay</option>
+      <option value="medium">Orta</option>
+      <option value="hard">Zor</option>
+    </select>
+    <button id="speechToggle" class="primary" aria-pressed="false">Sesli yönerge: Kapalı</button>
+    <button id="resetAll" class="warn">Tüm ilerlemeyi sıfırla</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <p class="muted">Kısa, tekrarlanabilir mini oyunlar; dikkat, hafıza, problem çözme ve temel akademik becerileri destekler. Büyük ikonlar, sesli yönergeler ve basit arayüz ile erişilebilir tasarım.</p>
+    <div class="bar">
+      <span class="pill">Profil: <strong id="profileText">3–5 • Kolay</strong></span>
+      <span class="pill">Skor: <strong id="score">0</strong></span>
+      <span class="pill">Seri: <strong id="streak">0</strong></span>
+      <span class="pill">Oyunlar: <strong id="played">0</strong></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Oyun seç</h2>
+    <div id="gameList" class="grid" role="list" aria-label="Oyun listesi"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Oyun alanı</h2>
+    <div id="gameArea" class="game-area panel"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="endGame" class="warn">Oyunu bitir</button>
+      <button id="nextGame" class="good">Sonraki öneri</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">İlerleme raporu</h2>
+    <div id="report" class="panel">
+      <div class="flex">
+        <div class="tile">
+          <div class="muted">Toplam Oyun</div>
+          <div id="reportTotal" class="big">0</div>
+        </div>
+        <div class="tile">
+          <div class="muted">Başarı Oranı</div>
+          <div id="reportSuccess" class="big">0%</div>
+        </div>
+        <div class="tile">
+          <div class="muted">En Güçlü Beceri</div>
+          <div id="reportBest" class="big">—</div>
+        </div>
+        <div class="tile">
+          <div class="muted">Gelişmesi Gereken</div>
+          <div id="reportNeed" class="big">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <small>© Zeka Oyunları • Pastel ve çocuk dostu tasarım • Erişilebilirlik ve sesli yönerge destekli</small>
+</footer>
+
+<script>
+/* ---------- Yardımcılar ---------- */
+const $ = sel => document.querySelector(sel);
+const say = text => speech.on && speech.speak(text);
+const rand = n => Math.floor(Math.random()*n);
+const shuffle = arr => arr.sort(()=>Math.random()-0.5);
+const clone = obj => JSON.parse(JSON.stringify(obj));
+
+/* ---------- Profil ve durum ---------- */
+const state = {
+  age:'3-5',
+  level:'easy',
+  score:0,
+  streak:0,
+  played:0,
+  history:[], // {id, success, skill}
+};
+const speech = {
+  on:false,
+  speak(text){
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'tr-TR';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+};
+
+function updateHeader(){
+  $('#profileText').textContent = `${state.age} • ${levelLabel(state.level)}`;
+  $('#score').textContent = state.score;
+  $('#streak').textContent = state.streak;
+  $('#played').textContent = state.played;
+  renderReport();
+}
+function levelLabel(l){ return l==='easy'?'Kolay':l==='medium'?'Orta':'Zor' }
+
+/* ---------- İçerik havuzları ---------- */
+const pools = {
+  colors:['Kırmızı','Sarı','Mavi','Yeşil','Mor','Turuncu','Pembe'],
+  shapes:['Daire','Kare','Üçgen','Yıldız','Kalp','Dikdörtgen'],
+  animals:['Kedi','Köpek','Balık','Kuş','Tavşan','Kaplumbağa'],
+  numbers:[1,2,3,4,5,6,7,8,9,10],
+  words_6_8:['Elma','Kalem','Kitap','Okul','Tahta','Sandalye','Top'],
+  words_9_12:['Paragraf','Fen','Proje','Mantık','Grafik','Model','Deney'],
+};
+
+function sample(arr, n){
+  const a = shuffle(arr.slice());
+  return a.slice(0,n);
+}
+
+/* ---------- Oyun kayıt sistemi ---------- */
+const games = []; // {id, name, skill, render(age,level,done), suggest(age,level)}
+function register(game){ games.push(game); }
+
+/* ---------- Skor ve rapor ---------- */
+function record(id, success, skill){
+  state.played++;
+  if(success){ state.score += 10; state.streak++; } else { state.streak = 0; }
+  state.history.push({id, success, skill});
+  updateHeader();
+}
+function renderReport(){
+  const total = state.history.length;
+  $('#reportTotal').textContent = total;
+  const success = state.history.filter(h=>h.success).length;
+  $('#reportSuccess').textContent = total ? Math.round(success*100/total)+'%' : '0%';
+  const skills = {};
+  state.history.forEach(h=>{
+    skills[h.skill] ??= {ok:0, all:0};
+    skills[h.skill].all++;
+    if(h.success) skills[h.skill].ok++;
+  });
+  let best='—', need='—', bestRate = -1, needRate = 999;
+  Object.entries(skills).forEach(([k,v])=>{
+    const rate = v.ok / v.all;
+    if(rate>bestRate){ bestRate=rate; best=k; }
+    if(rate<needRate){ needRate=rate; need=k; }
+  });
+  $('#reportBest').textContent = best;
+  $('#reportNeed').textContent = need;
+}
+
+/* ---------- Yaş ve zorluk etkileri ---------- */
+function configByProfile(){
+  const conf = { pairs:6, timeLimit:0, mathRange:[1,10], speedMS:1200, seqLen:4 };
+  if(state.age==='3-5'){ conf.pairs=4; conf.mathRange=[1,5]; conf.speedMS=1500; conf.seqLen=3; }
+  if(state.age==='6-8'){ conf.pairs=6; conf.mathRange=[1,20]; conf.speedMS=1200; conf.seqLen=4; }
+  if(state.age==='9-12'){ conf.pairs=8; conf.mathRange=[5,50]; conf.speedMS=1000; conf.seqLen=5; }
+  if(state.age==='13+'){ conf.pairs=10; conf.mathRange=[10,99]; conf.speedMS=800; conf.seqLen=6; }
+  if(state.level==='easy'){ conf.timeLimit=0; }
+  if(state.level==='medium'){ conf.timeLimit=60; }
+  if(state.level==='hard'){ conf.timeLimit=45; conf.speedMS = Math.max(600, conf.speedMS-200); }
+  return conf;
+}
+
+/* ---------- Oyun 1: Görsel eşleştirme ---------- */
+register({
+  id:'match',
+  name:'Görsel eşleştirme',
+  skill:'Görsel algı',
+  suggest(age,level){ return 1; },
+  render(age,level,done){
+    const conf = configByProfile();
+    const items = sample([...pools.colors, ...pools.shapes, ...pools.animals], conf.pairs);
+    const targets = sample(items, Math.min(3, conf.pairs));
+    say('Aynı olanları eşleştir. Hadi başlayalım!');
+    const area = $('#gameArea');
+    area.innerHTML = '';
+    const top = document.createElement('div');
+    top.className='row';
+    top.innerHTML = `<div class="pill">Hedefler: ${targets.join(', ')}</div>`;
+    area.appendChild(top);
+
+    const values = shuffle(items.concat(items));
+    const grid = document.createElement('div');
+    grid.className='cards';
+    area.appendChild(grid);
+    let open = [], doneCount=0;
+
+    values.forEach(v=>{
+      const c = document.createElement('button');
+      c.className='card-item';
+      c.setAttribute('aria-label',`Kart: ${v}`);
+      c.textContent='?';
+      c.addEventListener('click',()=>{
+        if(c.classList.contains('done')) return;
+        c.classList.add('open');
+        c.textContent = v;
+        open.push({el:c,val:v});
+        if(open.length===2){
+          const [a,b]=open;
+          if(a.val===b.val){
+            [a.el,b.el].forEach(el=>{ el.classList.add('done'); el.classList.remove('open'); });
+            doneCount++;
+            say('Bravo! Eşleşti.');
+          }else{
+            setTimeout(()=>{
+              [a.el,b.el].forEach(el=>{ el.classList.remove('open'); el.textContent='?'; });
+            },600);
+          }
+          open=[];
+          if(doneCount===items.length){
+            record('match',true,'Görsel algı');
+            done(true);
+          }
+        }
+      });
+      grid.appendChild(c);
+    });
+
+    if(conf.timeLimit){
+      const deadline = Date.now()+conf.timeLimit*1000;
+      const timer = document.createElement('div');
+      timer.className='pill';
+      area.appendChild(timer);
+      const iv = setInterval(()=>{
+        const left = Math.max(0, Math.ceil((deadline-Date.now())/1000));
+        timer.textContent = `Süre: ${left}s`;
+        if(left===0){
+          clearInterval(iv);
+          record('match',false,'Görsel algı');
+          say('Süre bitti. Bir dahaki sefere!');
+          done(false);
+        }
+      },250);
+    }
+  }
+});
+
+/* ---------- Oyun 2: Hafıza kartları ---------- */
+register({
+  id:'memory',
+  name:'Hafıza kartları',
+  skill:'Kısa süreli hafıza',
+  suggest(){ return 1; },
+  render(age,level,done){
+    const conf = configByProfile();
+    const items = sample(pools.shapes, Math.min(conf.pairs, pools.shapes.length));
+    const values = shuffle(items.concat(items));
+    say('Kartları çevir ve eşlerini bul.');
+    const area = $('#gameArea');
+    area.innerHTML='';
+    const grid = document.createElement('div');
+    grid.className='cards';
+    area.appendChild(grid);
+    let open=[], matched=0, clicks=0;
+
+    values.forEach(v=>{
+      const el = document.createElement('div');
+      el.className='card-item';
+      el.innerHTML = `<div class="muted">Kapalı</div>`;
+      el.addEventListener('click',()=>{
+        if(el.classList.contains('done')) return;
+        if(open.length===2) return;
+        clicks++;
+        el.classList.add('open');
+        el.innerHTML = `<strong>${v}</strong>`;
+        open.push({el, v});
+        if(open.length===2){
+          const [a,b]=open;
+          setTimeout(()=>{
+            if(a.v===b.v){
+              a.el.classList.add('done'); b.el.classList.add('done');
+              a.el.innerHTML = `<strong>${a.v}</strong>`; b.el.innerHTML = `<strong>${b.v}</strong>`;
+              matched++;
+              say('Harika eşleştirme!');
+            }else{
+              a.el.classList.remove('open'); b.el.classList.remove('open');
+              a.el.innerHTML = `<div class="muted">Kapalı</div>`;
+              b.el.innerHTML = `<div class="muted">Kapalı</div>`;
+            }
+            open=[];
+            if(matched===items.length){
+              const efficiency = matched*2/clicks; // 1.0 mükemmel
+              const success = efficiency>=0.5;
+              record('memory',success,'Kısa süreli hafıza');
+              done(success);
+            }
+          },500);
+        }
+      });
+      grid.appendChild(el);
+    });
+  }
+});
+
+/* ---------- Oyun 3: Farkı bul ---------- */
+register({
+  id:'difference',
+  name:'Farkı bul',
+  skill:'Dikkat',
+  suggest(){ return 1; },
+  render(age,level,done){
+    const area = $('#gameArea');
+    area.innerHTML='';
+    say('Görseldeki fark noktalarına dokun.');
+    const pair = document.createElement('div');
+    pair.className='pic-area';
+    area.appendChild(pair);
+
+    const left = document.createElement('div'); left.className='pic';
+    const right = document.createElement('div'); right.className='pic';
+    pair.append(left,right);
+
+    // Basit, soyut fark noktaları
+    const required = state.level==='hard'?6:state.level==='medium'?5:4;
+    const found = new Set();
+    for(let i=0;i<required;i++){
+      const x = 20 + rand(240), y = 20 + rand(140);
+      const d1 = document.createElement('div'); d1.className='dot'; d1.style.left=x+'px'; d1.style.top=y+'px';
+      const d2 = document.createElement('div'); d2.className='dot'; d2.style.left=(x+rand(20)-10)+'px'; d2.style.top=(y+rand(20)-10)+'px';
+      left.appendChild(d1); right.appendChild(d2);
+      d2.addEventListener('click',()=>{
+        d2.style.background= 'var(--ok)';
+        found.add(i);
+        if(found.size===required){
+          record('difference',true,'Dikkat');
+          say('Tebrikler! Tüm farkları buldun.');
+          done(true);
+        }
+      });
+    }
+
+    if(state.level!=='easy'){
+      const deadline = Date.now()+ (state.level==='hard'?50:70)*1000;
+      const timer = document.createElement('div');
+      timer.className='pill'; area.appendChild(timer);
+      const iv = setInterval(()=>{
+        const left = Math.max(0, Math.ceil((deadline-Date.now())/1000));
+        timer.textContent = `Süre: ${left}s`;
+        if(left===0){
+          clearInterval(iv);
+          record('difference',false,'Dikkat');
+          say('Süre bitti.');
+          done(false);
+        }
+      },250);
+    }
+  }
+});
+
+/* ---------- Oyun 4: Sırala ve mantık ---------- */
+register({
+  id:'sequence',
+  name:'Sıralama ve mantık',
+  skill:'Mantık',
+  suggest(){ return 1; },
+  render(age,level,done){
+    const conf = configByProfile();
+    const area = $('#gameArea');
+    area.innerHTML='';
+    say('Kartları doğru sıraya diz.');
+
+    const src = sample(pools.numbers, conf.seqLen).sort((a,b)=>a-b);
+    const shuffled = shuffle(src.slice());
+    const deck = document.createElement('div'); deck.className='flex wrap';
+    shuffled.forEach(n=>{
+      const d = document.createElement('div');
+      d.className='draggable'; d.textContent=n;
+      d.setAttribute('draggable','true');
+      d.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', n); d.classList.add('pill'); });
+      d.addEventListener('dragend',()=>d.classList.remove('pill'));
+      deck.appendChild(d);
+    });
+
+    const drop = document.createElement('div'); drop.className='dropzone';
+    const seq = [];
+    drop.addEventListener('dragover', e=>e.preventDefault());
+    drop.addEventListener('drop', e=>{
+      e.preventDefault();
+      const n = parseInt(e.dataTransfer.getData('text/plain'),10);
+      const d = [...deck.children].find(x=>parseInt(x.textContent,10)===n);
+      if(!d) return;
+      seq.push(n);
+      const chip = document.createElement('span'); chip.className='pill'; chip.textContent=n;
+      drop.appendChild(chip);
+      d.remove();
+      if(seq.length===src.length){
+        const ok = seq.every((v,i)=>v===src[i]);
+        record('sequence',ok,'Mantık');
+        say(ok?'Doğru sıralama, bravo!':'Biraz karıştı, tekrar deneyebiliriz.');
+        done(ok);
+      }
+    });
+
+    const label = document.createElement('div'); label.className='pill';
+    label.textContent='Artan sıra';
+    area.append(deck,label,drop);
+  }
+});
+
+/* ---------- Oyun 5: Hızlı tepki ---------- */
+register({
+  id:'reaction',
+  name:'Hızlı tepki',
+  skill:'Tepki hızı',
+  suggest(){ return 1; },
+  render(age,level,done){
+    const conf = configByProfile();
+    const area = $('#gameArea'); area.innerHTML='';
+    say('Renk değişince hemen tıkla!');
+    const btn = document.createElement('button'); btn.className='cta'; btn.textContent='Hazır mısın?';
+    area.appendChild(btn);
+    let trials = state.level==='hard'?6:5;
+    let total=0;
+
+    btn.addEventListener('click', ()=>{
+      btn.disabled=true;
+      (function loop(){
+        btn.style.background='linear-gradient(180deg,#ccc,#bbb)';
+        btn.textContent='Bekle...';
+        setTimeout(()=>{
+          const t0 = performance.now();
+          btn.style.background='linear-gradient(180deg,var(--accent2),#ffa938)';
+          btn.textContent='Şimdi!';
+          function once(){
+            const dt = performance.now()-t0;
+            total+=dt;
+            trials--;
+            btn.removeEventListener('click', once);
+            btn.style.background='linear-gradient(180deg,#9bd8ff,#64b5d6)';
+            btn.textContent = trials? 'Devam':'Bitti';
+            if(trials){ setTimeout(loop, 600); } else {
+              const avg = Math.round(total / (state.level==='hard'?6:5));
+              const ok = avg < conf.speedMS;
+              const note = `Ortalama tepki: ${avg}ms`;
+              const tip = ok?'Çok iyi hız!':'Biraz daha pratik iyi gelir.';
+              say(tip);
+              const result = document.createElement('div'); result.className='pill'; result.textContent=`${note} • ${tip}`;
+              area.appendChild(result);
+              record('reaction',ok,'Tepki hızı');
+              done(ok);
+              btn.disabled=false;
+            }
+          }
+          btn.addEventListener('click', once);
+        }, 500 + rand(1200));
+      })();
+    });
+  }
+});
+
+/* ---------- Oyun 6: Adaptif matematik ---------- */
+register({
+  id:'math',
+  name:'Temel matematik (adaptif)',
+  skill:'Matematik',
+  suggest(){ return 1; },
+  render(age,level,done){
+    const conf = configByProfile();
+    const [min,max]=conf.mathRange;
+    const area = $('#gameArea'); area.innerHTML='';
+    say('Soruyu çöz ve yanıtı yaz.');
+    const panel = document.createElement('div'); panel.className='row';
+
+    function makeQ(){
+      // İşlem seçimi yaş/level göre
+      const ops = ['+','-'];
+      if(state.age!=='3-5' && state.level!=='easy') ops.push('×');
+      if(state.age==='13+' && state.level==='hard') ops.push('÷');
+      const op = sample(ops,1)[0];
+      let a = min + rand(max-min+1), b = min + rand(max-min+1);
+      if(op==='-' && a<b) [a,b]=[b,a];
+      if(op==='÷'){ b = Math.max(1, b); a = b * (min + rand(10)); }
+      const text = `${a} ${op} ${b} = ?`;
+      let ans = op==='+'? a+b : op==='-'? a-b : op==='×'? a*b : Math.round(a/b);
+      return {text, ans};
+    }
+
+    let correct=0, total=0;
+    const title = document.createElement('div'); title.className='pill'; panel.appendChild(title);
+    const input = document.createElement('input'); input.type='number'; input.placeholder='Yanıt'; input.style.padding='10px'; input.style.border='1px solid #cfe0f6'; input.style.borderRadius='10px';
+    const send = document.createElement('button'); send.className='good'; send.textContent='Gönder';
+    panel.append(input, send);
+    area.appendChild(panel);
+
+    let q = makeQ();
+    title.textContent = q.text;
+    say(`Soru: ${q.text}`);
+
+    function next(){
+      q = makeQ();
+      title.textContent = q.text;
+      input.value='';
+    }
+
+    send.addEventListener('click', ()=>{
+      const v = Number(input.value);
+      if(Number.isNaN(v)) return;
+      total++;
+      if(v===q.ans){
+        correct++;
+        say('Doğru!');
+        state.score+=2; // küçük bonus
+      }else{
+        say('Yanlış, bir daha deneyelim.');
+      }
+      if(total>= (state.level==='hard'?8:6)){
+        const ok = correct >= (state.level==='hard'?6:4);
+        record('math',ok,'Matematik');
+        const info = document.createElement('div'); info.className='pill';
+        info.textContent = `Doğru: ${correct}/${total}`;
+        area.appendChild(info);
+        done(ok);
+      }else{
+        next();
+      }
+    });
+  }
+});
+
+/* ---------- Oyun 7: Kelime eşleştirme ---------- */
+register({
+  id:'words',
+  name:'Kelime eşleştirme',
+  skill:'Dil',
+  suggest(){ return 1; },
+  render(age,level,done){
+    const area = $('#gameArea'); area.innerHTML='';
+    say('Kelimeyi doğru görselle eşleştir.');
+    const pool = state.age==='3-5'? pools.animals
+                : state.age==='6-8'? pools.words_6_8
+                : pools.words_9_12;
+    const items = sample(pool, 5);
+    const left = document.createElement('div'); left.className='flex'; left.style.alignItems='stretch';
+    const right = document.createElement('div'); right.className='flex'; right.style.alignItems='stretch';
+    area.append(left,right);
+
+    const targets = items.map(i=>({key:i, id:cryptoRandomId()}));
+    const map = new Map();
+    targets.forEach(t=>{
+      const b = document.createElement('div'); b.className='draggable'; b.textContent=t.key;
+      b.setAttribute('draggable','true');
+      b.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', t.id); });
+      left.appendChild(b);
+
+      const box = document.createElement('div'); box.className='dropzone'; box.style.width='160px';
+      box.setAttribute('data-id', t.id);
+      box.addEventListener('dragover', e=>e.preventDefault());
+      box.addEventListener('drop', e=>{
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain');
+        if(id===t.id && !map.has(id)){
+          map.set(id, true);
+          const chip = document.createElement('span'); chip.className='pill'; chip.textContent=t.key;
+          box.appendChild(chip);
+          box.style.borderColor='#7bd389';
+          if(map.size===targets.length){
+            record('words',true,'Dil');
+            say('Tüm eşleştirmeler doğru!');
+            done(true);
+          }
+        }else{
+          box.style.borderColor='#ff6f61';
+          setTimeout(()=>box.style.borderColor='#cfe0f6',500);
+        }
+      });
+      right.appendChild(box);
+    });
+  }
+});
+function cryptoRandomId(){
+  try{
+    return [...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){
+    return Math.random().toString(36).slice(2,10);
+  }
+}
+
+/* ---------- Oyun 8: İşbirliği mini görev (tek cihaz) ---------- */
+register({
+  id:'cooperate',
+  name:'Birlikte görev',
+  skill:'Sosyal',
+  suggest(){ return 1; },
+  render(age,level,done){
+    const area = $('#gameArea'); area.innerHTML='';
+    say('İki kişi: biri yönergeyi okur, diğeri uygular. Sırayla değiştirin.');
+    const steps = [
+      '1. Kırmızıya dokun, sonra maviye.',
+      '2. 3 kez zıpla (taklit hareket).',
+      '3. Bir şekil söyle, diğeri aynı şekli bulsun.',
+      '4. Bir sayı söyle ve birlikte parmakla gösterin.',
+      '5. Sıra değiştirme: şimdi diğeri yönetsin.'
+    ];
+    const list = document.createElement('ol');
+    steps.forEach(s=>{
+      const li = document.createElement('li'); li.textContent=s; list.appendChild(li);
+    });
+    area.appendChild(list);
+    const doneBtn = document.createElement('button'); doneBtn.className='good'; doneBtn.textContent='Tamamladık';
+    area.appendChild(doneBtn);
+    doneBtn.addEventListener('click', ()=>{
+      record('cooperate',true,'Sosyal');
+      say('Harika ekip çalışması!');
+      done(true);
+    });
+  }
+});
+
+/* ---------- Oyun menüsü ---------- */
+function renderMenu(){
+  const list = $('#gameList'); list.innerHTML='';
+  const sorted = games.slice().sort((a,b)=> a.name.localeCompare(b.name));
+  sorted.forEach(g=>{
+    const card = document.createElement('div'); card.className='tile'; card.role='listitem';
+    card.innerHTML = `<div><strong>${g.name}</strong></div><div class="muted">${g.skill}</div>`;
+    const play = document.createElement('button'); play.className='cta'; play.textContent='Oyna';
+    play.addEventListener('click',()=> startGame(g.id));
+    card.appendChild(play);
+    list.appendChild(card);
+  });
+}
+
+let currentGame = null;
+function startGame(id){
+  currentGame = games.find(g=>g.id===id);
+  $('#gameArea').innerHTML='';
+  const done = (success)=>{
+    // Sonuç sonrası otomatik öneri
+    setTimeout(()=> suggestNext(), 500);
+  };
+  currentGame.render(state.age, state.level, done);
+}
+
+/* ---------- Sonraki öneri ---------- */
+function suggestNext(){
+  const confWeights = {
+    'easy': {'Görsel algı':1,'Kısa süreli hafıza':1,'Dikkat':1,'Mantık':1,'Tepki hızı':1,'Matematik':1,'Dil':1,'Sosyal':1},
+    'medium': {'Görsel algı':1,'Kısa süreli hafıza':1,'Dikkat':1,'Mantık':2,'Tepki hızı':1,'Matematik':2,'Dil':1,'Sosyal':1},
+    'hard': {'Görsel algı':1,'Kısa süreli hafıza':2,'Dikkat':2,'Mantık':2,'Tepki hızı':2,'Matematik':2,'Dil':1,'Sosyal':1},
+  }[state.level];
+
+  // Zayıf beceriyi güçlendirme
+  const skills = {};
+  state.history.forEach(h=>{
+    skills[h.skill] ??= {ok:0, all:0};
+    skills[h.skill].all++;
+    if(h.success) skills[h.skill].ok++;
+  });
+  let weakest='Mantık', rate=1;
+  Object.entries(skills).forEach(([k,v])=>{
+    const r = v.ok/(v.all||1);
+    if(r<rate){ rate=r; weakest=k; }
+  });
+
+  const candidates = games.filter(g=> g.skill===weakest || confWeights[g.skill]>1);
+  const pick = candidates.length? candidates[rand(candidates.length)] : games[rand(games.length)];
+  const tile = [...document.querySelectorAll('#gameList .tile')].find(t=> t.firstChild.textContent.includes(pick.name));
+  if(tile){
+    tile.scrollIntoView({behavior:'smooth', block:'center'});
+    tile.classList.add('pill');
+    setTimeout(()=>tile.classList.remove('pill'), 1200);
+  }
+}
+
+/* ---------- Olaylar ---------- */
+$('#age').addEventListener('change', e=>{ state.age = e.target.value; updateHeader(); });
+$('#level').addEventListener('change', e=>{ state.level = e.target.value; updateHeader(); });
+$('#speechToggle').addEventListener('click', ()=>{
+  speech.on = !speech.on;
+  $('#speechToggle').textContent = `Sesli yönerge: ${speech.on?'Açık':'Kapalı'}`;
+  $('#speechToggle').setAttribute('aria-pressed', speech.on?'true':'false');
+  if(speech.on) say('Sesli yönergeler açıldı.');
+});
+$('#resetAll').addEventListener('click', ()=>{
+  Object.assign(state, {age:state.age, level:state.level, score:0, streak:0, played:0, history:[]});
+  updateHeader();
+  localStorage.removeItem('ze_rapor');
+  $('#gameArea').innerHTML='';
+});
+$('#endGame').addEventListener('click', ()=>{
+  if(currentGame){
+    record(currentGame.id, false, currentGame.skill);
+    say('Oyun sonlandırıldı.');
+    $('#gameArea').innerHTML='';
+  }
+});
+$('#nextGame').addEventListener('click', suggestNext);
+
+/* ---------- Persistans ---------- */
+function save(){
+  try{
+    localStorage.setItem('ze_rapor', JSON.stringify(state));
+  }catch(e){}
+}
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem('ze_rapor'));
+    if(s){
+      Object.assign(state, s);
+    }
+  }catch(e){}
+}
+setInterval(save, 2000);
+
+/* ---------- Başlat ---------- */
+load();
+renderMenu();
+updateHeader();
+</script>
+</body>
+</html>
